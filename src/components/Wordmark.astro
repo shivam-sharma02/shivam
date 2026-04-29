@@ -1,0 +1,45 @@
+---
+import { SITE } from '../consts';
+
+interface Props {
+  href?: string;
+}
+const { href = '/' } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag href={href} class="wordmark" aria-label={SITE.title}>
+  <span class="dot" aria-hidden="true"></span>
+  <span class="name">Shivam</span>
+</Tag>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+    background-image: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--amber) 0%, var(--cyan) 100%);
+    box-shadow: 0 0 0 0 var(--amber);
+    transition: box-shadow 400ms var(--ease), transform 400ms var(--ease-bounce);
+  }
+  .wordmark:hover .dot {
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.15);
+    transform: scale(1.15) rotate(45deg);
+  }
+  .wordmark:hover .name { color: var(--amber-deep); }
+  [data-theme='dark'] .wordmark:hover .name { color: var(--amber); }
+  .name { transition: color var(--transition); }
+</style>

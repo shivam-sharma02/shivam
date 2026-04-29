@@ -1,0 +1,174 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../consts';
+
+const updated = new Date('2026-04-30');
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Current focus',
+  url: `${SITE.url}/now/`,
+  description: 'Current focus and availability.',
+  dateModified: updated.toISOString(),
+};
+
+const sections = [
+  {
+    title: 'Current focus',
+    items: [
+      'Evaluation harnesses for agentic pipelines — calibrating LLM-as-judge against human labels.',
+      'Hybrid retrieval + reranker setups for production RAG systems.',
+      'Model routing via LiteLLM for cost-per-successful-completion tracking.',
+    ],
+  },
+  {
+    title: 'Writing pipeline',
+    items: [
+      'A minimum viable LLM evaluation harness — the version you can build in an afternoon.',
+      'Hybrid search + rerankers — the techniques that move RAG quality numbers.',
+      'Production reliability for LLM apps — a working checklist.',
+    ],
+  },
+  {
+    title: 'Availability',
+    items: [
+      'Open to selective engagements with founders and engineering teams.',
+      'Best fit: 4–12 week scoped projects with clear eval-backed outcomes.',
+      'Reach out via email — replies within 48 hours.',
+    ],
+  },
+  {
+    title: 'Not doing',
+    items: [
+      'Generic AI consulting or strategy decks.',
+      'Inference-internals work (vLLM, CUDA, kernel-level optimisation).',
+      'Long open-ended retainers without scoped deliverables.',
+    ],
+  },
+];
+---
+
+<Base
+  title="Current focus"
+  description="What I'm currently focused on, the writing pipeline, and engagement availability."
+  jsonLd={jsonLd}
+>
+  <article class="now">
+    <header class="page-head wrap-wide" data-reveal>
+      <div class="head-meta">
+        <p class="kicker mono">Now</p>
+        <span class="chip">
+          <span class="dot live"></span>
+          <span>Updated {fmt(updated)}</span>
+        </span>
+      </div>
+      <h1 class="page-title">
+        Current <em>focus, writing pipeline,</em> and availability.
+      </h1>
+      <p class="lede">
+        Updated periodically. If you're reading this six months
+        from now, assume it's stale and email me to confirm.
+      </p>
+    </header>
+
+    <div class="wrap-wide grid">
+      {sections.map((section, i) => (
+        <section class="block" data-reveal style={`--reveal-delay: ${i * 90}ms`}>
+          <h2 class="block-title">{section.title}</h2>
+          <ul class="items">
+            {section.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </article>
+</Base>
+
+<style>
+  .now { padding: var(--space-5) 0 var(--space-6); }
+  .page-head { margin-bottom: var(--space-5); }
+  .head-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .kicker { color: var(--text-faint); margin: 0; }
+  .page-title {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-weight: 400;
+    margin: 0 0 var(--space-2);
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+  .page-title em {
+    font-style: italic;
+    color: var(--amber-deep);
+  }
+  [data-theme='dark'] .page-title em { color: var(--amber); }
+  .lede {
+    color: var(--text-muted);
+    font-size: var(--step-0);
+    line-height: 1.55;
+    max-width: 32rem;
+    margin: 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+  }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .block {
+    padding: var(--space-3);
+    background: var(--bg-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    transition: border-color var(--transition);
+  }
+  .block:hover { border-color: var(--rule-strong); }
+  .block-title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.6rem;
+    color: var(--text);
+    margin: 0 0 var(--space-2);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .items li {
+    position: relative;
+    padding-left: 1.4rem;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    margin: 0;
+  }
+  .items li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.7rem;
+    width: 8px;
+    height: 1px;
+    background: var(--amber);
+  }
+</style>

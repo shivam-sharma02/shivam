@@ -1,0 +1,218 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../consts';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  url: `${SITE.url}/about/`,
+  mainEntity: {
+    '@type': 'Person',
+    name: SITE.author,
+    jobTitle: 'AI Engineer',
+    description:
+      'Independent AI engineer focused on production reliability of LLM applications. Works with founders and engineering teams on evaluations, retrieval, agent workflows, and application-layer engineering.',
+    knowsAbout: [
+      'LLM applications',
+      'agentic AI systems',
+      'retrieval-augmented generation',
+      'LLM evaluations',
+      'production AI engineering',
+    ],
+    email: `mailto:${SITE.email}`,
+    url: SITE.url,
+  },
+};
+
+const services = [
+  {
+    title: 'Evaluation systems',
+    body: 'Custom eval harnesses, error analysis workflows, and LLM-as-judge scoring calibrated against human labels. The discipline that lets you ship confidently.',
+  },
+  {
+    title: 'Retrieval (RAG)',
+    body: 'Hybrid search, rerankers, query routing, and synthetic eval data. Retrieval that performs on inputs you have not seen yet.',
+  },
+  {
+    title: 'Agent workflows',
+    body: 'Stateful graphs and state machines for long-running tasks. Context engineering that keeps agents from drifting or looping.',
+  },
+  {
+    title: 'Production engineering',
+    body: 'Prompt caching, model routing, structured outputs, observability, and cost-per-successful-completion tracking. The invisible work that holds production together.',
+  },
+];
+
+const principles = [
+  'Evaluations come first. If we cannot measure improvement, we are guessing.',
+  'Reliability is the product. Cost is a downstream consequence of doing reliability well.',
+  'Direct API calls before frameworks. Reach for LangGraph, etc., when there is a clear reason.',
+  'Outcomes documented in numbers from your eval suite, not vibes.',
+];
+---
+
+<Base
+  title="About"
+  description="Independent AI engineer working on production reliability of LLM applications."
+  jsonLd={jsonLd}
+>
+  <article class="about">
+
+    <header class="page-head wrap-wide" data-reveal>
+      <p class="kicker mono">About</p>
+      <h1 class="page-title">
+        Independent AI engineer working on the
+        <em>production reliability</em> of LLM applications.
+      </h1>
+    </header>
+
+    <section class="wrap body" data-reveal style="--reveal-delay: 120ms">
+      <p class="lede">
+        I work with founders and engineering teams shipping
+        LLM-powered products into production. The focus is on
+        reliability &mdash; the engineering between an impressive
+        demo and a system you can put in front of real users.
+      </p>
+    </section>
+
+    <section class="wrap-wide services" data-reveal style="--reveal-delay: 220ms">
+      <p class="kicker mono">Services</p>
+      <div class="services-grid">
+        {services.map((s) => (
+          <div class="service">
+            <h2 class="service-title">{s.title}</h2>
+            <p class="service-body">{s.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="wrap body" data-reveal style="--reveal-delay: 320ms">
+      <p class="kicker mono">How I work</p>
+      <ul class="principles">
+        {principles.map((p) => <li>{p}</li>)}
+      </ul>
+
+      <p class="engagement">
+        Engagements are typically scoped over four to twelve weeks,
+        with deliverables documented in the eval suite. Code,
+        documentation, and the harness transfer to your team.
+      </p>
+    </section>
+
+    <section class="wrap contact-block" data-reveal style="--reveal-delay: 420ms">
+      <p class="kicker mono">Contact</p>
+      <p>
+        The most reliable way to reach me is email.
+      </p>
+      <a href={`mailto:${SITE.email}`} class="btn btn-primary contact-btn">
+        {SITE.email}
+        <span class="arrow">→</span>
+      </a>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .about { padding: var(--space-5) 0 var(--space-6); }
+  .page-head { margin-bottom: var(--space-5); }
+  .kicker {
+    color: var(--text-faint);
+    margin: 0 0 var(--space-2);
+  }
+  .page-title {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-weight: 400;
+    margin: 0;
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+  .page-title em {
+    font-style: italic;
+    color: var(--amber-deep);
+  }
+  [data-theme='dark'] .page-title em { color: var(--amber); }
+
+  .body { margin-bottom: var(--space-5); }
+  .lede {
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--text);
+    margin: 0;
+    font-weight: 400;
+    letter-spacing: -0.012em;
+  }
+
+  .services { margin-bottom: var(--space-5); }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--rule);
+    padding-top: var(--space-3);
+  }
+  @media (max-width: 720px) { .services-grid { grid-template-columns: 1fr; } }
+  .service { padding: var(--space-2) 0; }
+  .service-title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.5rem;
+    line-height: 1;
+    margin: 0 0 0.5rem;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    font-weight: 400;
+  }
+  .service-body {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .principles {
+    list-style: none;
+    margin: 0 0 var(--space-3);
+    padding: 0;
+  }
+  .principles li {
+    position: relative;
+    padding: 0.6rem 0 0.6rem 2rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--text);
+    line-height: 1.5;
+    font-size: 1rem;
+  }
+  .principles li:first-child { border-top: 1px solid var(--rule); }
+  .principles li::before {
+    content: counter(item, decimal-leading-zero);
+    counter-increment: item;
+    position: absolute;
+    left: 0;
+    top: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--amber-deep);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+  [data-theme='dark'] .principles li::before { color: var(--amber); }
+  .principles { counter-reset: item; }
+  .engagement {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    line-height: 1.55;
+    margin-top: var(--space-3);
+  }
+
+  .contact-block { padding-top: var(--space-3); border-top: 1px solid var(--rule); }
+  .contact-block p { font-size: 1.05rem; color: var(--text); }
+  .contact-btn {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    margin-top: var(--space-2);
+  }
+</style>

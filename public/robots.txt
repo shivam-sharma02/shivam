@@ -1,0 +1,23 @@
+# Allow everything for everyone, including AI / answer-engine crawlers.
+# This is a personal blog — discoverability is the point.
+
+User-agent: *
+Allow: /
+
+# Explicit allow for the major AI crawlers (no-op, but documents intent)
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://shivam.dev/sitemap-index.xml

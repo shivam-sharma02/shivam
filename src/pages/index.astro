@@ -1,0 +1,506 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../consts';
+
+const all = await getCollection('posts', ({ data }) => !data.draft);
+const posts = all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const featured = posts.slice(0, 3);
+const archive = posts.slice(3);
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' });
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: SITE.title,
+  description: SITE.description,
+  url: SITE.url,
+  author: { '@type': 'Person', name: SITE.author, url: SITE.url },
+  blogPost: posts.map((p) => ({
+    '@type': 'BlogPosting',
+    headline: p.data.title,
+    description: p.data.description,
+    datePublished: p.data.date.toISOString(),
+    url: `${SITE.url}/posts/${p.id}/`,
+  })),
+};
+
+const focusAreas = [
+  {
+    title: 'Evaluations',
+    body: 'Custom eval harnesses, error analysis, LLM-as-judge calibrated against human labels. The discipline that turns demos into systems you can stake a roadmap on.',
+  },
+  {
+    title: 'Retrieval (RAG)',
+    body: 'Hybrid search, reranking, query routing, synthetic eval data. Retrieval that holds up on inputs you have not seen yet.',
+  },
+  {
+    title: 'Agent workflows',
+    body: 'State machines and graphs for long-running tasks. Context engineering for agents that do not drift on day three.',
+  },
+  {
+    title: 'The boring leverage',
+    body: 'Prompt caching, model routing, structured outputs, observability. The invisible engineering that makes production cost and reliability go in the right direction.',
+  },
+];
+---
+
+<Base title={SITE.title} description={SITE.description} jsonLd={jsonLd}>
+
+  <!-- ====================  HERO  ==================== -->
+  <section class="hero" aria-label="Introduction">
+    <div class="aurora" aria-hidden="true"></div>
+
+    <div class="wrap-page hero-inner">
+      <p class="hero-kicker mono" data-reveal>Independent AI engineer</p>
+
+      <h1 class="hero-title">
+        <span class="line" data-reveal style="--reveal-delay: 80ms">AI engineering</span>
+        <span class="line" data-reveal style="--reveal-delay: 180ms">
+          for <span class="italic gradient-text">production systems.</span>
+        </span>
+      </h1>
+
+      <p class="hero-sub" data-reveal style="--reveal-delay: 360ms">
+        I work with founders and engineering teams shipping
+        LLM-powered products. The focus is reliability &mdash;
+        evaluations, retrieval, agent workflows, and the
+        application-layer engineering that makes a demo become
+        a system you can put in front of paying users.
+      </p>
+
+      <div class="hero-cta" data-reveal style="--reveal-delay: 480ms">
+        <a href={`mailto:${SITE.email}`} class="btn btn-primary">
+          <span>Get in touch</span>
+          <span class="arrow">→</span>
+        </a>
+        <a href="#writing" class="btn btn-ghost">
+          Read writing
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================  FOCUS AREAS  ==================== -->
+  <section class="focus" aria-labelledby="focus-heading">
+    <div class="wrap-page">
+      <div class="focus-head" data-reveal>
+        <p class="kicker mono">What I work on</p>
+        <h2 id="focus-heading" class="section-title">Production AI, four angles.</h2>
+      </div>
+
+      <div class="focus-grid">
+        {focusAreas.map((f, i) => (
+          <div class="focus-item" data-reveal style={`--reveal-delay: ${i * 70}ms`}>
+            <h3 class="focus-title">{f.title}</h3>
+            <p class="focus-body">{f.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================  WRITING  ==================== -->
+  <section id="writing" class="writing">
+    <div class="wrap-page writing-head" data-reveal>
+      <div>
+        <p class="kicker mono">Writing</p>
+        <h2 class="section-title">Recent entries</h2>
+      </div>
+      <a href="/rss.xml" class="rss-link no-underline">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="5" cy="19" r="1.5" fill="currentColor"/>
+        </svg>
+        <span>Subscribe via RSS</span>
+      </a>
+    </div>
+
+    <div class="wrap-page featured">
+      {featured.map((post, i) => (
+        <a href={`/posts/${post.id}/`} class="card no-underline" data-reveal style={`--reveal-delay: ${i * 80}ms`}>
+          <div class="card-meta">
+            <span class="mono mono-sm card-num">№{String(posts.length - i).padStart(3, '0')}</span>
+            <span class="mono mono-sm card-date">
+              <time datetime={post.data.date.toISOString()}>{fmt(post.data.date)}</time>
+            </span>
+          </div>
+          <h3 class="card-title">{post.data.title}</h3>
+          <p class="card-desc">{post.data.description}</p>
+          {post.data.tags.length > 0 && (
+            <div class="card-tags">
+              {post.data.tags.slice(0, 3).map((tag) => (
+                <span class="card-tag">#{tag}</span>
+              ))}
+            </div>
+          )}
+          <span class="card-arrow" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </div>
+
+    {archive.length > 0 && (
+      <div class="wrap-page archive" data-reveal>
+        <p class="kicker mono">Archive</p>
+        <ol class="archive-list">
+          {archive.map((post, i) => (
+            <li>
+              <a href={`/posts/${post.id}/`} class="archive-row no-underline">
+                <span class="mono mono-sm row-num">№{String(archive.length - i).padStart(3, '0')}</span>
+                <span class="row-title">{post.data.title}</span>
+                <span class="mono mono-sm row-date">
+                  <time datetime={post.data.date.toISOString()}>{fmt(post.data.date)}</time>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+  </section>
+
+  <!-- ====================  CONTACT CTA  ==================== -->
+  <section class="contact" data-reveal>
+    <div class="wrap-page contact-card">
+      <div class="contact-bg" aria-hidden="true"></div>
+      <p class="kicker mono">Get in touch</p>
+      <h2 class="contact-title">
+        Have a system that needs to <em>actually work?</em>
+      </h2>
+      <p class="contact-sub">
+        Selective engagements with founders and engineering teams
+        building LLM-powered products. Reach out if you'd like to
+        talk about what you're shipping.
+      </p>
+      <a href={`mailto:${SITE.email}`} class="btn contact-btn">
+        {SITE.email}
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+</Base>
+
+<style>
+  /* ===== Hero ===== */
+  .hero {
+    position: relative;
+    padding: clamp(3rem, 8vw, 7rem) 0 clamp(3rem, 6vw, 5rem);
+    overflow: hidden;
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    text-align: left;
+  }
+  .hero-kicker {
+    color: var(--text-muted);
+    margin: 0 0 var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .hero-kicker::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--amber);
+    display: inline-block;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: var(--step-6);
+    line-height: 0.94;
+    letter-spacing: -0.045em;
+    font-weight: 400;
+    margin: 0 0 var(--space-3);
+    text-wrap: balance;
+  }
+  .hero-title .line { display: block; }
+  .hero-title .italic {
+    font-style: italic;
+    letter-spacing: -0.05em;
+  }
+  .hero-sub {
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--text);
+    max-width: 36rem;
+    margin: 0 0 var(--space-4);
+    font-weight: 380;
+    letter-spacing: -0.012em;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+  }
+
+  /* ===== Focus areas ===== */
+  .focus {
+    padding: var(--space-5) 0 var(--space-5);
+  }
+  .focus-head {
+    margin-bottom: var(--space-4);
+  }
+  .focus-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--rule);
+    padding-top: var(--space-3);
+  }
+  @media (max-width: 720px) {
+    .focus-grid { grid-template-columns: 1fr; }
+  }
+  .focus-item {
+    padding: var(--space-2) 0;
+  }
+  .focus-title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.6rem;
+    margin: 0 0 0.5rem;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .focus-body {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    line-height: 1.55;
+    margin: 0;
+    max-width: 32rem;
+  }
+
+  /* ===== Writing ===== */
+  .writing {
+    padding: var(--space-5) 0 var(--space-5);
+    border-top: 1px solid var(--rule);
+  }
+  .writing-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-4);
+  }
+  .kicker {
+    color: var(--text-faint);
+    margin: 0 0 0.5rem;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    margin: 0;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .rss-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    transition: color var(--transition);
+  }
+  .rss-link:hover { color: var(--amber-deep); }
+  [data-theme='dark'] .rss-link:hover { color: var(--amber); }
+
+  .featured {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+  }
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: var(--space-3);
+    background: var(--bg-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    color: var(--text);
+    transition: transform 350ms var(--ease), border-color 350ms var(--ease), box-shadow 350ms var(--ease);
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--amber) 0%, var(--cyan) 100%);
+    opacity: 0;
+    transition: opacity 350ms var(--ease);
+    z-index: 0;
+    border-radius: var(--radius-lg);
+    padding: 1px;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    pointer-events: none;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+  }
+  .card:hover::before { opacity: 1; }
+  .card > * { position: relative; z-index: 1; }
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-faint);
+  }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-weight: 400;
+    margin: 0;
+    color: var(--text);
+    transition: color var(--transition);
+  }
+  .card:hover .card-title { color: var(--amber-deep); }
+  [data-theme='dark'] .card:hover .card-title { color: var(--amber); }
+  .card-desc {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+    margin: 0;
+    flex: 1;
+  }
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .card-tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-faint);
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+  }
+  .card-arrow {
+    position: absolute;
+    bottom: var(--space-3);
+    right: var(--space-3);
+    width: 2rem; height: 2rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    transition: all 350ms var(--ease-bounce);
+  }
+  .card:hover .card-arrow {
+    opacity: 1;
+    transform: translate(0, 0);
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  /* ===== Archive ===== */
+  .archive { margin-top: var(--space-4); }
+  .archive-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .archive-list li {
+    margin: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .archive-row {
+    display: grid;
+    grid-template-columns: 4rem 1fr auto;
+    gap: var(--space-2);
+    padding: 1.1rem 0;
+    align-items: baseline;
+    color: var(--text);
+    transition: padding var(--transition);
+  }
+  .archive-row:hover { padding-left: 0.5rem; }
+  .archive-row:hover .row-title { color: var(--amber-deep); }
+  [data-theme='dark'] .archive-row:hover .row-title { color: var(--amber); }
+  .row-num { color: var(--text-faint); }
+  .row-title {
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    transition: color var(--transition);
+  }
+  .row-date { color: var(--text-faint); white-space: nowrap; }
+  @media (max-width: 540px) {
+    .archive-row { grid-template-columns: 1fr; gap: 0.3rem; }
+    .row-num { font-size: 0.65rem; }
+  }
+
+  /* ===== Contact CTA ===== */
+  .contact { padding: var(--space-5) 0; }
+  .contact-card {
+    position: relative;
+    padding: clamp(2rem, 5vw, 3.5rem);
+    border-radius: var(--radius-lg);
+    background: var(--bg-card);
+    border: 1px solid var(--rule);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .contact-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 80% 0%, rgba(245, 158, 11, 0.13), transparent 50%),
+      radial-gradient(circle at 0% 100%, rgba(6, 182, 212, 0.10), transparent 50%);
+  }
+  .contact-card > *:not(.contact-bg) { position: relative; z-index: 1; }
+  .contact-title {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin: 0 0 var(--space-2);
+    max-width: 26ch;
+  }
+  .contact-title em { font-style: italic; color: var(--amber-deep); }
+  [data-theme='dark'] .contact-title em { color: var(--amber); }
+  .contact-sub {
+    color: var(--text-muted);
+    font-size: var(--step-0);
+    line-height: 1.55;
+    max-width: 38rem;
+    margin: 0 0 var(--space-3);
+  }
+  .contact-btn {
+    background: var(--text);
+    color: var(--bg);
+    border: 1px solid var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .contact-btn:hover {
+    background: var(--amber-deep);
+    border-color: var(--amber-deep);
+    color: var(--bg);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+import Wordmark from './Wordmark.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+const isActive = (p: string) =>
+  p === '/' ? path === '/' : path === p || path.startsWith(p + '/');
+---
+
+<header class="site-header">
+  <div class="wrap-page bar">
+    <Wordmark />
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="/" class:list={['link', { active: isActive('/') }]}>Writing</a></li>
+        <li><a href="/about" class:list={['link', { active: isActive('/about') }]}>About</a></li>
+        <li><a href="/now" class:list={['link', { active: isActive('/now') }]}>Now</a></li>
+      </ul>
+      <ThemeToggle />
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    padding: var(--space-2) 0;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    background: var(--surface-overlay);
+    border-bottom: 1px solid transparent;
+    transition: border-color 200ms var(--ease);
+  }
+  .site-header.scrolled { border-bottom-color: var(--rule); }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  ul {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 0.4rem;
+  }
+  .link {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    background-image: none;
+    padding: 0.45rem 0.8rem;
+    border-radius: var(--radius-pill);
+    transition: all var(--transition);
+    letter-spacing: -0.01em;
+  }
+  .link:hover {
+    color: var(--text);
+    background: var(--bg-soft);
+  }
+  .link.active {
+    color: var(--text);
+    background: var(--bg-soft);
+  }
+  .link.active::before {
+    content: '';
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--amber);
+    margin-right: 0.45rem;
+    vertical-align: middle;
+  }
+</style>
+
+<script>
+  const header = document.querySelector('.site-header');
+  const update = () => header?.classList.toggle('scrolled', window.scrollY > 4);
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+</script>

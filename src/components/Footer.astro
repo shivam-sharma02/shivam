@@ -1,0 +1,120 @@
+---
+import { SITE } from '../consts';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap-page inner">
+    <div class="block">
+      <p class="kicker mono">Elsewhere</p>
+      <ul class="links">
+        <li><a href="/rss.xml" class="meta no-underline">RSS feed</a></li>
+        <li><a href="/llms.txt" class="meta no-underline" title="A summary of this site for LLM crawlers">llms.txt</a></li>
+        {SITE.social.github && (
+          <li><a href={`https://github.com/${SITE.social.github}`} class="meta no-underline" rel="me noopener">GitHub ↗</a></li>
+        )}
+        {SITE.social.twitter && (
+          <li><a href={`https://twitter.com/${SITE.social.twitter}`} class="meta no-underline" rel="me noopener">Twitter ↗</a></li>
+        )}
+        {SITE.social.linkedin && (
+          <li><a href={`https://linkedin.com/in/${SITE.social.linkedin}`} class="meta no-underline" rel="me noopener">LinkedIn ↗</a></li>
+        )}
+        <li><a href={`mailto:${SITE.email}`} class="meta no-underline">{SITE.email}</a></li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <p class="kicker mono">Colophon</p>
+      <p class="colophon">
+        Set in <em>Instrument Serif</em>, Geist & Geist Mono.
+        Built with Astro. No analytics, no tracking, no cookies.
+      </p>
+    </div>
+
+    <div class="block right">
+      <span class="ts mono">© {year} {SITE.author}</span>
+      <a href="#top" class="back-top no-underline" aria-label="Back to top">
+        <span class="arrow">↑</span>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-7);
+    padding: var(--space-5) 0 var(--space-4);
+    border-top: 1px solid var(--rule);
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 100%);
+  }
+  .inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: var(--space-4);
+    align-items: start;
+  }
+  @media (max-width: 720px) {
+    .inner { grid-template-columns: 1fr; }
+  }
+  .block { min-width: 0; }
+  .kicker {
+    color: var(--text-faint);
+    margin: 0 0 var(--space-2);
+  }
+  .links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .meta {
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    transition: color var(--transition);
+  }
+  .meta:hover { color: var(--amber-deep); }
+  [data-theme='dark'] .meta:hover { color: var(--amber); }
+  .colophon {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    max-width: 26rem;
+    margin: 0;
+  }
+  .colophon em {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--text);
+  }
+  .right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2);
+    text-align: right;
+  }
+  @media (max-width: 720px) {
+    .right { align-items: flex-start; text-align: left; }
+  }
+  .ts { color: var(--text-faint); }
+  .back-top {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem; height: 2.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-card);
+    border: 1px solid var(--rule);
+    color: var(--text-muted);
+    transition: all var(--transition);
+  }
+  .back-top:hover {
+    color: var(--text);
+    border-color: var(--text);
+    transform: translateY(-2px);
+  }
+  .back-top .arrow { font-size: 1.05rem; }
+</style>
